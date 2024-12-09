@@ -1,4 +1,5 @@
 Конфиг для nginx:
+
 upstream site-iis.ru {
         server 192.168.70.145:80;
         server 192.168.70.146:80;
