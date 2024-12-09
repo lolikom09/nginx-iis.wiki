@@ -1,13 +1,15 @@
 Конфиг для nginx:
 
-upstream site-iis.ru {
+upstream site-iis.ru 
+{
 
         server 192.168.70.145:80;
         server 192.168.70.146:80;
         server 192.168.70.147:80 backup;
 }
 
-server {
+server
+ {
 
         listen 80;
         server_name site-iis.ru;
@@ -23,4 +25,36 @@ server {
           proxy_set_header X-Forwarded-Proto $scheme;
           proxy_http_version 1.1;
         }
+}
+
+
+Конфиг keepalived мастер ноды:
+
+global_defs {
+    enable_script_security
+}
+
+vrrp_script nginx_check {
+    script "/bin/check_nginx.sh"
+    interval 5
+    user root
+}
+# Virtual interface - The priority specifies the order in which the assigned interface to take over in a failover
+vrrp_instance VI_01 {
+ state MASTER
+ interface ens32
+ virtual_router_id 151
+ priority 110
+ advert_int 2
+    authentication {
+        auth_type PASS
+        auth_pass 12345678
+    }
+ # The virtual ip address shared between the two NGINX Web Server which will float
+ virtual_ipaddress {
+      192.168.1.143/24
+ }
+  track_script {
+        nginx_check
+    }
 }
